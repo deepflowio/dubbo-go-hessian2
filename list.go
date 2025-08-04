@@ -22,20 +22,14 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
-)
 
-import (
+	"github.com/apache/dubbo-go-hessian2/java_exception"
 	perrors "github.com/pkg/errors"
 )
 
-import (
-	"github.com/apache/dubbo-go-hessian2/java_exception"
-)
-
 var (
-	listTypeNameMapper = &sync.Map{}
+	listTypeNameMapper = NewSafeMap()
 	listTypeMapper     = map[string]reflect.Type{
 		"string":           reflect.TypeOf(""),
 		"java.lang.String": reflect.TypeOf(""),

@@ -20,10 +20,7 @@ package hessian
 import (
 	"reflect"
 	"strings"
-	"sync"
-)
 
-import (
 	perrors "github.com/pkg/errors"
 )
 
@@ -396,16 +393,16 @@ type fieldInfo struct {
 }
 
 // map[rType][fieldName]indexes
-var fieldIndexCache sync.Map
+var fieldIndexCache SafeMap
 
 func findFieldWithCache(name string, typ reflect.Type) ([]int, *reflect.StructField, error) {
 	typCache, _ := fieldIndexCache.Load(typ)
 	if typCache == nil {
-		typCache = &sync.Map{}
+		typCache = NewSafeMap()
 		fieldIndexCache.Store(typ, typCache)
 	}
 
-	iindexes, existCache := typCache.(*sync.Map).Load(name)
+	iindexes, existCache := typCache.(*SafeMap).Load(name)
 	if existCache && iindexes != nil {
 		finfo := iindexes.(*fieldInfo)
 		var err error
@@ -416,7 +413,7 @@ func findFieldWithCache(name string, typ reflect.Type) ([]int, *reflect.StructFi
 	}
 
 	indexes, field, err := findField(name, typ)
-	typCache.(*sync.Map).Store(name, &fieldInfo{indexes: indexes, field: field})
+	typCache.(*SafeMap).Store(name, &fieldInfo{indexes: indexes, field: field})
 	return indexes, field, err
 }
 
